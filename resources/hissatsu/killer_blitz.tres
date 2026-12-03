@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HissatsuDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hissatsu_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "killer_blitz"
+display_name = "殺手突襲"
+kind = "blitz"
+cost = 35
+blurb = "衝鋒速度暴增，更容易擒殺四分衛。"

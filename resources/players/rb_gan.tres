@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PlayerCard" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/player_card.gd" id="1_card"]
+[ext_resource type="Script" path="res://scripts/resources/tech_level.gd" id="2_tech"]
+
+[sub_resource type="Resource" id="tech0"]
+script = ExtResource("2_tech")
+id = "iron_stiff"
+level = 1
+
+[sub_resource type="Resource" id="tech1"]
+script = ExtResource("2_tech")
+id = "goal_dive"
+level = 1
+
+[resource]
+script = ExtResource("1_card")
+id = "rb_gan"
+display_name = "坦克 巖"
+pos = "RB"
+speed = 68
+power = 92
+passing = 26
+catching = 48
+intercept = 36
+stamina = 90
+stars = 4
+cost = 3
+starter = false
+condition = 100
+techs = [SubResource("tech0"), SubResource("tech1")]

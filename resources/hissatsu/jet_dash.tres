@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HissatsuDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hissatsu_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "jet_dash"
+display_name = "噴射衝刺"
+kind = "run"
+cost = 35
+blurb = "持球爆發加速，並撞開第一個擒抱。"

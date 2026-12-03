@@ -1,0 +1,88 @@
+{
+  "id": "qb_shou",
+  "name": "閃光 翔",
+  "pos": "QB",
+  "portrait": "portrait.png",
+  "idle": "idle.png",
+  "facing": "right",
+  "style_anchor": true,
+  "reference": "../REFERENCE.md",
+  "aseprite": "qb_shou.aseprite",
+  "note": "風格錨點。跑動與持球跑各 8 幀、12 fps 循環。傳球 6 幀、不循環：蓄力、上舉、高點、出手（球在畫面右側）、收勢。接球最後一幀是雙手抱球。被擒倒地略過翻滾。不要為他做踢球或防守擒抱。",
+  "fps": {
+    "run": 12,
+    "carry": 12,
+    "throw": 12,
+    "catch": 12,
+    "block": 12,
+    "tackled": 12
+  },
+  "loop": {
+    "run": true,
+    "carry": true,
+    "throw": false,
+    "catch": false,
+    "block": false,
+    "tackled": false
+  },
+  "frames": {
+    "run": [
+      "run/01.png",
+      "run/02.png",
+      "run/03.png",
+      "run/04.png",
+      "run/05.png",
+      "run/06.png",
+      "run/07.png",
+      "run/08.png"
+    ],
+    "carry": [
+      "carry/01.png",
+      "carry/02.png",
+      "carry/03.png",
+      "carry/04.png",
+      "carry/05.png",
+      "carry/06.png",
+      "carry/07.png",
+      "carry/08.png"
+    ],
+    "throw": [
+      "throw/01.png",
+      "throw/02.png",
+      "throw/03.png",
+      "throw/04.png",
+      "throw/05.png",
+      "throw/06.png"
+    ],
+    "catch": [
+      "catch/01.png",
+      "catch/02.png",
+      "catch/03.png",
+      "catch/04.png"
+    ],
+    "block": [
+      "block/01.png",
+      "block/02.png",
+      "block/03.png",
+      "block/04.png",
+      "block/05.png",
+      "block/06.png",
+      "block/07.png",
+      "block/08.png",
+      "block/09.png"
+    ],
+    "tackled": [
+      "tackled/01.png",
+      "tackled/02.png",
+      "tackled/03.png",
+      "tackled/04.png",
+      "tackled/05.png",
+      "tackled/06.png",
+      "tackled/07.png",
+      "tackled/08.png",
+      "tackled/09.png"
+    ]
+  },
+  "field_dir": "field",
+  "field_scale_height": 96
+}

@@ -1,0 +1,296 @@
+[gd_scene load_steps=4 format=3 uid="uid://dbxarebh5ryag"]
+
+[ext_resource type="Script" uid="uid://d01b76his8c4q" path="res://scripts/match/match_controller.gd" id="1_match"]
+[ext_resource type="Script" uid="uid://dd6jc70wpsrjw" path="res://scripts/match/field_view.gd" id="2_field"]
+[ext_resource type="Script" uid="uid://sl0m5oyd2fd1" path="res://scripts/match/ball_view.gd" id="3_ball"]
+
+[node name="Match" type="Node2D"]
+script = ExtResource("1_match")
+
+[node name="Field" type="Node2D" parent="."]
+script = ExtResource("2_field")
+
+[node name="Actors" type="Node2D" parent="Field"]
+
+[node name="Ball" type="Node2D" parent="Field"]
+z_index = 1000
+script = ExtResource("3_ball")
+
+[node name="Fx" type="Node2D" parent="Field"]
+z_index = 1100
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Ui" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Flash" type="ColorRect" parent="HUD/Ui"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="Top" type="Panel" parent="HUD/Ui"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 78.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Score" type="Label" parent="HUD/Ui/Top"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 6.0
+offset_right = 1254.0
+offset_bottom = 42.0
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
+theme_override_font_sizes/font_size = 26
+
+[node name="Info" type="Label" parent="HUD/Ui/Top"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 42.0
+offset_right = 1254.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="Banner" type="Label" parent="HUD/Ui"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 96.0
+offset_right = 420.0
+offset_bottom = 210.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.886275, 0.478431, 1)
+theme_override_colors/font_outline_color = Color(0.101961, 0.070588, 0.015686, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CenterLabel" type="Label" parent="HUD/Ui"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -150.0
+offset_right = 420.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.972549, 0.909804, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Bottom" type="Panel" parent="HUD/Ui"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -188.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="HUD/Ui/Bottom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Row" type="HBoxContainer" parent="HUD/Ui/Bottom/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Left" type="VBoxContainer" parent="HUD/Ui/Bottom/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="FormBox" type="HBoxContainer" parent="HUD/Ui/Bottom/Margin/Row/Left"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlayerScroll" type="ScrollContainer" parent="HUD/Ui/Bottom/Margin/Row/Left"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_scroll_mode = 0
+
+[node name="PlayBox" type="HBoxContainer" parent="HUD/Ui/Bottom/Margin/Row/Left/PlayerScroll"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CmdScroll" type="ScrollContainer" parent="HUD/Ui/Bottom/Margin/Row/Left"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_scroll_mode = 0
+
+[node name="ActionBox" type="HBoxContainer" parent="HUD/Ui/Bottom/Margin/Row/Left/CmdScroll"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TechRow" type="HBoxContainer" parent="HUD/Ui/Bottom/Margin/Row/Left"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TechE" type="Button" parent="HUD/Ui/Bottom/Margin/Row/Left/TechRow"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"AccentButton"
+text = "特殊技 E"
+
+[node name="TechR" type="Button" parent="HUD/Ui/Bottom/Margin/Row/Left/TechRow"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "第二特技 R"
+
+[node name="Throw" type="Button" parent="HUD/Ui/Bottom/Margin/Row/Left/TechRow"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"AccentButton"
+text = "傳球 J"
+
+[node name="Hint" type="Label" parent="HUD/Ui/Bottom/Margin/Row/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.835294, 0.858824, 0.901961, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Right" type="VBoxContainer" parent="HUD/Ui/Bottom/Margin/Row"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="Record" type="Label" parent="HUD/Ui/Bottom/Margin/Row/Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1)
+theme_override_font_sizes/font_size = 14
+text = "紀錄"
+
+[node name="Log" type="Label" parent="HUD/Ui/Bottom/Margin/Row/Right"]
+custom_minimum_size = Vector2(340, 120)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.937255, 0.909804, 0.839216, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="EndPanel" type="PanelContainer" parent="HUD/Ui"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EndMargin" type="MarginContainer" parent="HUD/Ui/EndPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 280
+theme_override_constants/margin_top = 160
+theme_override_constants/margin_right = 280
+theme_override_constants/margin_bottom = 160
+
+[node name="EndBox" type="VBoxContainer" parent="HUD/Ui/EndPanel/EndMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EndLabel" type="Label" parent="HUD/Ui/EndPanel/EndMargin/EndBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Back" type="Button" parent="HUD/Ui/EndPanel/EndMargin/EndBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"AccentButton"
+text = "回到總部"
+
+[node name="PausePanel" type="PanelContainer" parent="HUD/Ui"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseBox" type="VBoxContainer" parent="HUD/Ui/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PauseTitle" type="Label" parent="HUD/Ui/PausePanel/PauseBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
+theme_override_font_sizes/font_size = 32
+text = "暫停"
+
+[node name="PauseHint" type="Label" parent="HUD/Ui/PausePanel/PauseBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1)
+theme_override_font_sizes/font_size = 14
+text = "這一檔會自己跑完。Tab 加速。Esc 繼續。"
+
+[node name="Resume" type="Button" parent="HUD/Ui/PausePanel/PauseBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"AccentButton"
+text = "繼續比賽"
+
+[node name="GiveUp" type="Button" parent="HUD/Ui/PausePanel/PauseBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "中止比賽（不計成績）"

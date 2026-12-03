@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/tech_block.gd" id="1_tech"]
+
+[node name="TechBlock" type="VBoxContainer"]
+theme_override_constants/separation = 2
+script = ExtResource("1_tech")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1.000000, 0.964706, 0.874510, 1.000000)
+theme_override_font_sizes/font_size = 18
+text = "特殊技"
+
+[node name="Blurb" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.788235, 0.815686, 0.862745, 1.000000)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = ""
+
+[node name="Up" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+custom_minimum_size = Vector2(0, 40)
+text = "強化 +1"

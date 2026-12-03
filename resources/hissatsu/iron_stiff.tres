@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HissatsuDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hissatsu_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "iron_stiff"
+display_name = "鐵臂甩人"
+kind = "stiff"
+cost = 30
+blurb = "下一次接觸必定甩開防守者。"

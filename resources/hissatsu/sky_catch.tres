@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HissatsuDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hissatsu_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "sky_catch"
+display_name = "天際接殺"
+kind = "catch"
+cost = 35
+blurb = "來球瞬間超常接住，並拉向落點。"

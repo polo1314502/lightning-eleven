@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PlayerCard" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/player_card.gd" id="1_card"]
+[ext_resource type="Script" path="res://scripts/resources/tech_level.gd" id="2_tech"]
+
+[sub_resource type="Resource" id="tech0"]
+script = ExtResource("2_tech")
+id = "thunder_punt"
+level = 2
+
+[resource]
+script = ExtResource("1_card")
+id = "p_arashi"
+display_name = "風暴 踢"
+pos = "P"
+speed = 46
+power = 52
+passing = 88
+catching = 22
+intercept = 26
+stamina = 78
+stars = 3
+cost = 2
+starter = false
+condition = 100
+techs = [SubResource("tech0")]

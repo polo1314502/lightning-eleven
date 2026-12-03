@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PlayerCard" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/player_card.gd" id="1_card"]
+[ext_resource type="Script" path="res://scripts/resources/tech_level.gd" id="2_tech"]
+
+[sub_resource type="Resource" id="tech0"]
+script = ExtResource("2_tech")
+id = "sky_catch"
+level = 1
+
+[sub_resource type="Resource" id="tech1"]
+script = ExtResource("2_tech")
+id = "miracle_route"
+level = 1
+
+[resource]
+script = ExtResource("1_card")
+id = "wr_hai"
+display_name = "天翼 海"
+pos = "WR"
+speed = 82
+power = 40
+passing = 36
+catching = 78
+intercept = 32
+stamina = 78
+stars = 4
+cost = 0
+starter = true
+condition = 100
+techs = [SubResource("tech0"), SubResource("tech1")]

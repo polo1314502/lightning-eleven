@@ -1,0 +1,64 @@
+{
+  "id": "rb_ren",
+  "name": "疾風 蓮",
+  "pos": "RB",
+  "portrait": "portrait.png",
+  "idle": "idle.png",
+  "facing": "right",
+  "style_anchor": false,
+  "reference": "../REFERENCE.md",
+  "note": "跑衛。短綠髮、琥珀眼、21 號，球衣跟閃光翔同一套，沒有閃電紋。跑動與持球跑各 8 幀、12 fps 循環。接球 4 幀、不循環，最後一幀雙手抱球。被擒倒地 9 幀、不循環：彎腰之後略過空翻，直接接到趴下。沒有傳球、踢球、防守擒抱、擋人。",
+  "fps": {
+    "run": 12,
+    "carry": 12,
+    "catch": 12,
+    "tackled": 12
+  },
+  "loop": {
+    "run": true,
+    "carry": true,
+    "catch": false,
+    "tackled": false
+  },
+  "frames": {
+    "run": [
+      "run/01.png",
+      "run/02.png",
+      "run/03.png",
+      "run/04.png",
+      "run/05.png",
+      "run/06.png",
+      "run/07.png",
+      "run/08.png"
+    ],
+    "carry": [
+      "carry/01.png",
+      "carry/02.png",
+      "carry/03.png",
+      "carry/04.png",
+      "carry/05.png",
+      "carry/06.png",
+      "carry/07.png",
+      "carry/08.png"
+    ],
+    "catch": [
+      "catch/01.png",
+      "catch/02.png",
+      "catch/03.png",
+      "catch/04.png"
+    ],
+    "tackled": [
+      "tackled/01.png",
+      "tackled/02.png",
+      "tackled/03.png",
+      "tackled/04.png",
+      "tackled/05.png",
+      "tackled/06.png",
+      "tackled/07.png",
+      "tackled/08.png",
+      "tackled/09.png"
+    ]
+  },
+  "field_dir": "field",
+  "field_scale_height": 96
+}

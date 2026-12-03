@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HissatsuDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/hissatsu_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "iron_wall"
+display_name = "鐵壁"
+kind = "block"
+cost = 30
+blurb = "線鋒擋人強度大增，洞口更久才被撞開。"
