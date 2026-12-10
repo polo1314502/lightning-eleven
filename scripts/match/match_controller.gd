@@ -432,11 +432,7 @@ func _spawn(team: String, slot: String, dx: float, y: float) -> void:
 	if p == null:
 		return
 	var perf := 1.0
-	var bonus := 0
-	if team == "player":
-		perf = 0.8 + 0.2 * float(p.condition) / 100.0
-	else:
-		bonus = GameState.week_bonus()
+	var bonus := 0 if team == "player" else GameState.week_bonus()
 	var a := Runtime.make_actor(p, team, slot, bonus, perf)
 	if tp_memory.has(str(a["uid"])):
 		a["tp"] = mini(int(a["tp_max"]), int(tp_memory[str(a["uid"])]))
@@ -1562,7 +1558,7 @@ func _finish_game() -> void:
 		recorded = true
 	else:
 		recorded = true
-	end_label.text = "%s\n閃電 %d  -  %d %s\n\n%s\n\n球探點與體能已結算，回到總部進入下一週。" % [headline, score_p, score_c, _team_name("cpu"), summary]
+	end_label.text = "%s\n閃電 %d  -  %d %s\n\n%s\n\n球探點已結算，回到總部進入下一週。" % [headline, score_p, score_c, _team_name("cpu"), summary]
 	if suppress_save or autoplay:
 		end_label.text = "%s\n%d - %d\n%s" % [headline, score_p, score_c, summary]
 	end_panel.visible = true
@@ -1595,7 +1591,7 @@ func _start_pre_kick(kind: String) -> void:
 		snap_read["pending"] = false
 	else:
 		_remember_down(kind)
-	var perf := 1.0 if team != "player" else (0.8 + 0.2 * float(p.condition) / 100.0)
+	var perf := 1.0
 	var bonus := 0 if team == "player" else GameState.week_bonus()
 	kick_actor = Runtime.make_actor(p, team, slot, bonus, perf)
 	if tp_memory.has(str(kick_actor["uid"])):
@@ -1824,21 +1820,16 @@ func _defense_hissatsu_kinds() -> Array:
 
 
 func _ready_tech(actor: Dictionary, kinds: Array) -> Dictionary:
-	var best: Dictionary = {}
-	var best_lv := -1
 	if actor.is_empty():
-		return best
+		return {}
 	for tech in actor.get("techs", []):
 		var kind := str(tech.get("kind", ""))
 		if not kinds.has(kind) or not _tech_allowed(actor, kind):
 			continue
 		if _tech_used(actor, str(tech.get("id", ""))) or int(actor.get("tp", 0)) < int(tech.get("cost", 0)):
 			continue
-		var lv := int(tech.get("level", 0))
-		if lv > best_lv:
-			best_lv = lv
-			best = tech
-	return best
+		return tech
+	return {}
 
 
 func _nearest_user_defender(landing: Vector2) -> Dictionary:
@@ -1895,7 +1886,6 @@ func _user_blitz_action() -> Dictionary:
 	if user_blitz_done or not _user_on_defense() or def_call != "blitz":
 		return {}
 	var best: Dictionary = {}
-	var best_lv := -1
 	var best_power := -1
 	for a in actors:
 		if str(a.get("team", "")) != "player":
@@ -1903,10 +1893,8 @@ func _user_blitz_action() -> Dictionary:
 		var tech := _ready_tech(a, ["blitz"])
 		if tech.is_empty():
 			continue
-		var lv := int(tech["level"])
 		var power := int(a.get("power", 0))
-		if lv > best_lv or (lv == best_lv and power > best_power):
-			best_lv = lv
+		if power > best_power:
 			best_power = power
 			best = {"actor": int(a["id"]), "tech": tech, "kick": false}
 	return best
@@ -2000,8 +1988,7 @@ func _bench_sheet(slot: String) -> Dictionary:
 	var p := _player_for("player", slot)
 	if p == null:
 		return {}
-	var perf := 0.8 + 0.2 * float(p.condition) / 100.0
-	var a := Runtime.make_actor(p, "player", slot, 0, perf)
+	var a := Runtime.make_actor(p, "player", slot, 0, 1.0)
 	if tp_memory.has(str(a["uid"])):
 		a["tp"] = mini(int(a["tp_max"]), int(tp_memory[str(a["uid"])]))
 	return a
@@ -2362,7 +2349,7 @@ func _activate(action: Dictionary) -> void:
 	(actor["used"] as Array).append(str(tech["id"]))
 	if str(actor["team"]) == "player":
 		tech_count += 1
-	var lv := int(tech["level"])
+	var lv := 1
 	var kind := str(tech["kind"])
 	var undos: Array = []
 	match kind:
@@ -2491,7 +2478,7 @@ func _clash_stat(actor: Dictionary, kind: String) -> float:
 
 
 func _clash_score(card: Dictionary) -> float:
-	return float(card["stat"]) + float(card["level"]) * 14.0 + randf() * 18.0
+	return float(card["stat"]) + randf() * 18.0
 
 
 func _rival_kinds(kind: String) -> Array:
@@ -2610,12 +2597,12 @@ func _finish_clash(first: Dictionary, second: Dictionary) -> void:
 		winner = second
 		loser = first
 	_undo_hissatsu(loser["undo"])
-	var card_text := "必殺對決\n%s Lv.%d  勝\n%s Lv.%d" % [str(winner["name"]), int(winner["level"]), str(loser["name"]), int(loser["level"])]
+	var card_text := "必殺對決\n%s  勝\n%s" % [str(winner["name"]), str(loser["name"])]
 	clash_line = card_text
 	clash_hold = 1.7
 	_show_clash_card(card_text)
-	_banner("%s Lv.%d  勝\n%s Lv.%d" % [str(winner["name"]), int(winner["level"]), str(loser["name"]), int(loser["level"])], str(winner["team"]), 1.7, 36)
-	_log("必殺對決：%s Lv.%d（%s）勝 %s Lv.%d（%s）" % [str(winner["name"]), int(winner["level"]), str(winner["who"]), str(loser["name"]), int(loser["level"]), str(loser["who"])])
+	_banner("%s  勝\n%s" % [str(winner["name"]), str(loser["name"])], str(winner["team"]), 1.7, 36)
+	_log("必殺對決：%s（%s）勝 %s（%s）" % [str(winner["name"]), str(winner["who"]), str(loser["name"]), str(loser["who"])])
 
 
 func _undo_hissatsu(undos: Array) -> void:
@@ -3067,7 +3054,7 @@ func _layout_presnap() -> void:
 			else:
 				hint += "可不放必殺，直接開始。"
 		elif str(chosen.get("def", "")) == "blitz":
-			hint += "必殺不用指定人。開球時等級最高的鋒線或線衛突襲；碰到持球的人擒抱。沒對上不扣 TP。"
+			hint += "必殺不用指定人。開球時力量最高、而且會這招的鋒線或線衛突襲；碰到持球的人擒抱。沒對上不扣 TP。"
 		else:
 			hint += "必殺不用指定人。球在空中、有人貼著落點才攔截；碰到持球的人擒抱。沒對上不扣 TP。"
 	hint_label.text = hint
@@ -3293,7 +3280,7 @@ func _debug_clash_pass_wins() -> String:
 	actors = [qb, db]
 	_activate({"actor": 0, "tech": _debug_tech("pass", 3), "kick": false})
 	_activate({"actor": 1, "tech": _debug_tech("intercept", 1), "kick": false})
-	if pass_acc_bonus != 36:
+	if pass_acc_bonus != 12:
 		return "pass-kept:%d" % pass_acc_bonus
 	if not live_hissatsu.is_empty():
 		return "pass-still-live"
@@ -3322,7 +3309,7 @@ func _debug_clash_pick_wins() -> String:
 		return "acc-kept:%d" % pass_acc_bonus
 	if float(ball.get("acc_bonus", -1)) != 0.0:
 		return "ball-acc"
-	if float(ball.get("int_bonus", 0.0)) < 48.0:
+	if float(ball.get("int_bonus", 0.0)) != 16.0:
 		return "int-lost"
 	return "ok"
 
@@ -3340,7 +3327,7 @@ func _debug_clash_tackle_wins() -> String:
 	_activate({"actor": 1, "tech": _debug_tech("tackle", 3), "kick": false})
 	if bool(back["break_next"]):
 		return "break-kept"
-	if int(lb["tackle_bonus"]) != 54:
+	if int(lb["tackle_bonus"]) != 18:
 		return "tackle-bonus:%d" % int(lb["tackle_bonus"])
 	return "ok"
 
@@ -3353,7 +3340,7 @@ func _debug_clash_kick_wins() -> String:
 	actors = [rusher]
 	_activate({"actor": -1, "tech": _debug_tech("kick", 3), "kick": true})
 	_activate({"actor": 0, "tech": _debug_tech("blitz", 1), "kick": false})
-	if kick_boost != 36:
+	if kick_boost != 12:
 		return "kick-boost:%d" % kick_boost
 	if int(rusher["rush_bonus"]) != 0:
 		return "rush-kept:%d" % int(rusher["rush_bonus"])
@@ -3417,7 +3404,7 @@ func _debug_user_defense_body() -> String:
 	_activate(near_action)
 	if int(far["tp"]) != 90:
 		return "intercept-tp:%d" % int(far["tp"])
-	if float(ball.get("int_bonus", 0.0)) != 32.0:
+	if float(ball.get("int_bonus", 0.0)) != 16.0:
 		return "intercept-bonus"
 	if int(ball.get("int_actor", -1)) != 1:
 		return "intercept-actor"
@@ -3456,7 +3443,7 @@ func _debug_user_defense_body() -> String:
 	high["techs"] = [_debug_tech("blitz", 3)]
 	actors = [low, high]
 	var picked := _user_blitz_action()
-	if picked.is_empty() or int(picked["actor"]) != 1:
+	if picked.is_empty() or int(picked["actor"]) != 0:
 		return "blitz-level"
 	low["techs"] = [_debug_tech("blitz", 1)]
 	high["techs"] = [_debug_tech("blitz", 1)]
@@ -3488,7 +3475,7 @@ func _debug_user_defense_body() -> String:
 	if user_tackle_done:
 		return "empty-tackle"
 	_fire_user_tackle(lb)
-	if int(lb["tackle_bonus"]) != 36:
+	if int(lb["tackle_bonus"]) != 18:
 		return "tackle-bonus:%d" % int(lb["tackle_bonus"])
 	var tp_after := int(lb["tp"])
 	_fire_user_tackle(lb)

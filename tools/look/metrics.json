@@ -1,0 +1,38 @@
+{
+  "canvas": [
+    697,
+    1645
+  ],
+  "foot_y": 1608,
+  "face_width": 210,
+  "overlap": 14,
+  "skins": {
+    "fair": [
+      236,
+      186,
+      140
+    ],
+    "tan": [
+      214,
+      150,
+      96
+    ],
+    "brown": [
+      164,
+      102,
+      64
+    ],
+    "deep": [
+      108,
+      68,
+      44
+    ]
+  },
+  "bodies": [
+    "compact",
+    "regular",
+    "lanky",
+    "broad",
+    "tower"
+  ]
+}

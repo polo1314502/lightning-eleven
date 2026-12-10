@@ -27,5 +27,4 @@ stamina = 90
 stars = 4
 cost = 3
 starter = false
-condition = 100
 techs = [SubResource("tech0"), SubResource("tech1")]

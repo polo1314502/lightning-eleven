@@ -140,6 +140,27 @@ static func stat_name(pos: String, key: String) -> String:
 	return key
 
 
+static func stat_help(pos: String, key: String) -> String:
+	if key == "passing" and pos == "K":
+		return "射門與附加分的命中率。"
+	if key == "passing" and pos == "P":
+		return "棄踢能踢多遠。"
+	match key:
+		"speed":
+			return "場上跑多快。持球被撞時，也用來甩開擒抱。"
+		"power":
+			return "擋人時和對方比力氣。持球被撞時用來推開防守。"
+		"passing":
+			return "傳球飛得更快，防守比較來不及貼到落點。"
+		"catching":
+			return "和貼身防守的攔截比，決定接不接得住。"
+		"intercept":
+			return "球在空中時用來搶截。擒抱時也算一份。"
+		"stamina":
+			return "必殺技的 TP 上限、每檔之間回多少 TP，以及開球一段時間後還剩多少速度。"
+	return ""
+
+
 static func slot_label(slot: String) -> String:
 	match slot:
 		"QB":

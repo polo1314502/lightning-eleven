@@ -15,7 +15,6 @@ extends Resource
 @export var stars: int = 1
 @export var cost: int = 0
 @export var starter: bool = false
-@export var condition: int = 100
 
 
 func stat(key: String) -> int:
@@ -75,7 +74,6 @@ func to_save() -> Dictionary:
 		"techs": list,
 		"stars": stars,
 		"cost": cost,
-		"condition": condition,
 	}
 
 
@@ -92,7 +90,6 @@ static func from_save(item: Dictionary) -> PlayerCard:
 	card.stamina = int(item.get("stamina", 70))
 	card.stars = int(item.get("stars", 1))
 	card.cost = int(item.get("cost", 0))
-	card.condition = clampi(int(item.get("condition", 100)), 0, 100)
 	var levels: Array = []
 	for entry in item.get("techs", []):
 		if typeof(entry) != TYPE_DICTIONARY:

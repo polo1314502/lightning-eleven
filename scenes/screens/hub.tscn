@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://c7cnyuheq3lag"]
 
-[ext_resource type="Script" path="res://scripts/screens/hub.gd" id="1_hub"]
+[ext_resource type="Script" uid="uid://f2tfg4o3llod" path="res://scripts/screens/hub.gd" id="1_hub"]
 
 [node name="Hub" type="Control"]
 layout_mode = 3
@@ -19,7 +19,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.062745, 0.086275, 0.109804, 1.000000)
+color = Color(0.062745, 0.086275, 0.109804, 1)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -41,37 +41,23 @@ theme_override_constants/separation = 14
 
 [node name="Header" type="Label" parent="Margin/Column"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.000000, 0.964706, 0.874510, 1.000000)
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
 theme_override_font_sizes/font_size = 36
 text = "閃電十一人"
 
 [node name="Week" type="Label" parent="Margin/Column"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1.000000)
+theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
 
 [node name="Points" type="Label" parent="Margin/Column"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1.000000)
+theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1)
 theme_override_font_sizes/font_size = 16
-text = ""
-
-[node name="LowCondition" type="Label" parent="Margin/Column"]
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.000000, 0.705882, 0.658824, 1.000000)
-theme_override_font_sizes/font_size = 16
-text = "體能偏低，比賽發揮會下降。建議先休息。"
 
 [node name="Note" type="Label" parent="Margin/Column"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.603922, 0.643137, 0.709804, 1.000000)
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.709804, 1)
 theme_override_font_sizes/font_size = 15
 text = "比賽會進入下一週，沒用完的行動點會清空。"
 
@@ -83,80 +69,60 @@ theme_override_constants/v_separation = 12
 columns = 2
 
 [node name="Roster" type="Button" parent="Margin/Column/Grid"]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 mouse_default_cursor_shape = 2
+text = "球隊陣容
+檢視與編排先發"
 alignment = 0
-custom_minimum_size = Vector2(0, 84)
-text = "球隊陣容\n查看能力、體能與特殊技"
-
-[node name="Lineup" type="Button" parent="Margin/Column/Grid"]
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-mouse_default_cursor_shape = 2
-alignment = 0
-custom_minimum_size = Vector2(0, 84)
-text = "編排先發\n11 人進攻、11 人防守、K / P"
 
 [node name="Recruit" type="Button" parent="Margin/Column/Grid"]
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 mouse_default_cursor_shape = 2
+text = "招募球員
+消耗球探點與 1 行動點"
 alignment = 0
-custom_minimum_size = Vector2(0, 84)
-text = "招募球員\n消耗球探點與 1 行動點"
-
-[node name="Training" type="Button" parent="Margin/Column/Grid"]
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-mouse_default_cursor_shape = 2
-alignment = 0
-custom_minimum_size = Vector2(0, 84)
-text = "訓練\n提升能力或強化特殊技"
 
 [node name="Match" type="Button" parent="Margin/Column"]
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"AccentButton"
 theme_override_font_sizes/font_size = 22
-custom_minimum_size = Vector2(0, 64)
 text = "開始比賽"
 
 [node name="Last" type="Label" parent="Margin/Column"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.937255, 0.909804, 0.839216, 1.000000)
+theme_override_colors/font_color = Color(0.937255, 0.909804, 0.839216, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
-text = ""
 
 [node name="Row" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Help" type="Button" parent="Margin/Column/Row"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 text = "操作說明"
 
 [node name="Menu" type="Button" parent="Margin/Column/Row"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 text = "回主選單"
 
 [node name="Missing" type="Label" parent="Margin/Column"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.000000, 0.705882, 0.658824, 1.000000)
+theme_override_colors/font_color = Color(1, 0.705882, 0.658824, 1)
 theme_override_font_sizes/font_size = 15
-text = ""

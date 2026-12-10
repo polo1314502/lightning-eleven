@@ -1,16 +1,19 @@
 -- Cut a 64x64 circular head from portrait.png and save <id>.aseprite.
 -- Tags: portrait, head. The game reads the PNGs, not the aseprite file.
--- Param: char (character directory, forward slashes)
+-- Param: char (one character directory) or root (assets/characters). Forward slashes.
+-- The crop window is the figure, from the first opaque row to the last, so a
+-- shared portrait canvas with empty space above a shorter body still finds the head.
 
 local function param(name)
   local value = app.params[name]
   if value == nil or value == "" then
-    error("missing --script-param " .. name)
+    return nil
   end
   return value
 end
 
-local char = param("char"):gsub("\\", "/"):gsub("/+$", "")
+local function process(char)
+char = char:gsub("\\", "/"):gsub("/+$", "")
 local id = char:match("([^/]+)$")
 local portrait = Image { fromFile = char .. "/portrait.png" }
 if portrait == nil then
@@ -45,7 +48,9 @@ if #rows == 0 then
 end
 
 local y0 = rows[1].y
-local limit = y0 + math.floor(portrait.height * 0.08)
+local yLast = rows[#rows].y
+local figure = math.max(1, yLast - y0 + 1)
+local limit = y0 + math.floor(figure * 0.08)
 local spans = {}
 for _, row in ipairs(rows) do
   if row.y < limit then
@@ -59,8 +64,8 @@ if #spans > 0 then
 end
 
 local y1 = y0
-local stopAfter = y0 + math.floor(portrait.height * 0.12)
-local hardStop = y0 + math.floor(portrait.height * 0.24)
+local stopAfter = y0 + math.floor(figure * 0.12)
+local hardStop = y0 + math.floor(figure * 0.24)
 for _, row in ipairs(rows) do
   local span = row.right - row.left + 1
   if row.y > stopAfter and span > base * 1.45 and row.n > base then
@@ -155,3 +160,21 @@ sprite:saveAs(sprite.filename)
 sprite:close()
 print(string.format("HEAD %s box %d,%d %d side saved", id, left, top, side))
 print("HEAD_OK")
+end
+
+local root = param("root")
+if root ~= nil then
+  root = root:gsub("\\", "/"):gsub("/+$", "")
+  for _, name in ipairs(app.fs.listFiles(root)) do
+    local dir = root .. "/" .. name
+    if app.fs.isDirectory(dir) and app.fs.isFile(dir .. "/portrait.png") then
+      process(dir)
+    end
+  end
+else
+  local char = param("char")
+  if char == nil then
+    error("missing --script-param char or root")
+  end
+  process(char)
+end

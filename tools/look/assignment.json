@@ -1,0 +1,202 @@
+{
+  "c_cb1": {
+    "body": "lanky",
+    "skin": "fair"
+  },
+  "c_cb2": {
+    "body": "tower",
+    "skin": "deep"
+  },
+  "c_dl1": {
+    "body": "lanky",
+    "skin": "brown"
+  },
+  "c_dl2": {
+    "body": "tower",
+    "skin": "tan"
+  },
+  "c_dl3": {
+    "body": "regular",
+    "skin": "fair"
+  },
+  "c_dl4": {
+    "body": "broad",
+    "skin": "brown"
+  },
+  "c_fb": {
+    "body": "lanky",
+    "skin": "deep"
+  },
+  "c_k": {
+    "body": "regular",
+    "skin": "deep"
+  },
+  "c_lb1": {
+    "body": "broad",
+    "skin": "tan"
+  },
+  "c_lb2": {
+    "body": "tower",
+    "skin": "brown"
+  },
+  "c_lb3": {
+    "body": "lanky",
+    "skin": "tan"
+  },
+  "c_ol1": {
+    "body": "regular",
+    "skin": "fair"
+  },
+  "c_ol2": {
+    "body": "lanky",
+    "skin": "fair"
+  },
+  "c_ol3": {
+    "body": "regular",
+    "skin": "brown"
+  },
+  "c_ol4": {
+    "body": "tower",
+    "skin": "tan"
+  },
+  "c_ol5": {
+    "body": "broad",
+    "skin": "fair"
+  },
+  "c_p": {
+    "body": "regular",
+    "skin": "fair"
+  },
+  "c_qb": {
+    "body": "lanky",
+    "skin": "fair"
+  },
+  "c_rb": {
+    "body": "compact",
+    "skin": "fair"
+  },
+  "c_s1": {
+    "body": "compact",
+    "skin": "deep"
+  },
+  "c_s2": {
+    "body": "broad",
+    "skin": "tan"
+  },
+  "c_te": {
+    "body": "broad",
+    "skin": "brown"
+  },
+  "c_wr1": {
+    "body": "compact",
+    "skin": "deep"
+  },
+  "c_wr2": {
+    "body": "lanky",
+    "skin": "tan"
+  },
+  "c_wr3": {
+    "body": "lanky",
+    "skin": "brown"
+  },
+  "cb_1": {
+    "body": "regular",
+    "skin": "brown"
+  },
+  "cb_2": {
+    "body": "broad",
+    "skin": "fair"
+  },
+  "dl_1": {
+    "body": "broad",
+    "skin": "deep"
+  },
+  "dl_2": {
+    "body": "broad",
+    "skin": "tan"
+  },
+  "dl_3": {
+    "body": "regular",
+    "skin": "tan"
+  },
+  "dl_4": {
+    "body": "tower",
+    "skin": "deep"
+  },
+  "k_jun": {
+    "body": "compact",
+    "skin": "tan"
+  },
+  "lb_1": {
+    "body": "tower",
+    "skin": "fair"
+  },
+  "lb_2": {
+    "body": "tower",
+    "skin": "fair"
+  },
+  "lb_3": {
+    "body": "compact",
+    "skin": "brown"
+  },
+  "ol_1": {
+    "body": "lanky",
+    "skin": "tan"
+  },
+  "ol_2": {
+    "body": "compact",
+    "skin": "tan"
+  },
+  "ol_3": {
+    "body": "broad",
+    "skin": "fair"
+  },
+  "ol_4": {
+    "body": "tower",
+    "skin": "fair"
+  },
+  "ol_5": {
+    "body": "compact",
+    "skin": "brown"
+  },
+  "p_en": {
+    "body": "compact",
+    "skin": "fair"
+  },
+  "qb_shou": {
+    "body": "regular",
+    "skin": "fair"
+  },
+  "rb_ren": {
+    "body": "broad",
+    "skin": "deep"
+  },
+  "rb_wu": {
+    "body": "tower",
+    "skin": "brown"
+  },
+  "s_1": {
+    "body": "lanky",
+    "skin": "deep"
+  },
+  "s_2": {
+    "body": "compact",
+    "skin": "fair"
+  },
+  "te_iwa": {
+    "body": "regular",
+    "skin": "deep"
+  },
+  "wr_hai": {
+    "body": "regular",
+    "skin": "tan"
+  },
+  "wr_kou": {
+    "body": "regular",
+    "skin": "tan"
+  },
+  "wr_shun": {
+    "body": "compact",
+    "skin": "tan"
+  }
+}

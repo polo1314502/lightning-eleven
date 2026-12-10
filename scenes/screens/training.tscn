@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://dekre3dpu65if"]
 
-[ext_resource type="Script" path="res://scripts/screens/training_screen.gd" id="1_train"]
+[ext_resource type="Script" uid="uid://dc6awbq3ijdlt" path="res://scripts/screens/training_screen.gd" id="1_train"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stat_row.tscn" id="2_stat"]
 
 [node name="Training" type="Control"]
@@ -20,7 +20,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.062745, 0.086275, 0.109804, 1.000000)
+color = Color(0.062745, 0.086275, 0.109804, 1)
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -45,40 +45,29 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Back" type="Button" parent="Margin/Column/Top"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 text = "返回總部"
 
 [node name="Title" type="Label" parent="Margin/Column/Top"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.000000, 0.964706, 0.874510, 1.000000)
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
 theme_override_font_sizes/font_size = 28
 text = "訓練"
 
 [node name="Points" type="Label" parent="Margin/Column/Top"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1.000000)
+theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
-
-[node name="RestAll" type="Button" parent="Margin/Column/Top"]
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
-text = "全員輕休（2 點，體能 +25）"
 
 [node name="Msg" type="Label" parent="Margin/Column"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1.000000)
+theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1)
 theme_override_font_sizes/font_size = 15
+text = "選一名球員。一項能力 +3，或特殊技 +1。各花 1 點行動點。"
 autowrap_mode = 3
-text = "選一名球員。能力 +3 消耗 12 體能；特殊技升級消耗 15 體能。"
 
 [node name="Split" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
@@ -86,8 +75,8 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="LeftScroll" type="ScrollContainer" parent="Margin/Column/Split"]
-layout_mode = 2
 custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
@@ -109,40 +98,22 @@ theme_override_constants/separation = 8
 
 [node name="Empty" type="Label" parent="Margin/Column/Split/RightScroll/RightBox"]
 layout_mode = 2
-mouse_filter = 2
 text = "沒有選擇球員。"
 
 [node name="Portrait" type="TextureRect" parent="Margin/Column/Split/RightScroll/RightBox"]
 visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(120, 168)
 layout_mode = 2
 mouse_filter = 2
-custom_minimum_size = Vector2(120, 168)
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 1
 
 [node name="NameLabel" type="Label" parent="Margin/Column/Split/RightScroll/RightBox"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.000000, 0.964706, 0.874510, 1.000000)
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
 theme_override_font_sizes/font_size = 26
-text = ""
-
-[node name="CondLabel" type="Label" parent="Margin/Column/Split/RightScroll/RightBox"]
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1.000000)
-theme_override_font_sizes/font_size = 16
-text = ""
-
-[node name="ConditionBar" type="ProgressBar" parent="Margin/Column/Split/RightScroll/RightBox"]
-visible = false
-layout_mode = 2
-custom_minimum_size = Vector2(0, 16)
-max_value = 100.0
-show_percentage = false
 
 [node name="StatList" type="VBoxContainer" parent="Margin/Column/Split/RightScroll/RightBox"]
 visible = false
@@ -150,28 +121,33 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="Speed" parent="Margin/Column/Split/RightScroll/RightBox/StatList" instance=ExtResource("2_stat")]
+layout_mode = 2
 stat_key = "speed"
 
 [node name="Power" parent="Margin/Column/Split/RightScroll/RightBox/StatList" instance=ExtResource("2_stat")]
+layout_mode = 2
 stat_key = "power"
 
 [node name="Passing" parent="Margin/Column/Split/RightScroll/RightBox/StatList" instance=ExtResource("2_stat")]
+layout_mode = 2
 stat_key = "passing"
 
 [node name="Catching" parent="Margin/Column/Split/RightScroll/RightBox/StatList" instance=ExtResource("2_stat")]
+layout_mode = 2
 stat_key = "catching"
 
 [node name="Intercept" parent="Margin/Column/Split/RightScroll/RightBox/StatList" instance=ExtResource("2_stat")]
+layout_mode = 2
 stat_key = "intercept"
 
 [node name="Stamina" parent="Margin/Column/Split/RightScroll/RightBox/StatList" instance=ExtResource("2_stat")]
+layout_mode = 2
 stat_key = "stamina"
 
 [node name="TechTitle" type="Label" parent="Margin/Column/Split/RightScroll/RightBox"]
 visible = false
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1.000000)
+theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1)
 theme_override_font_sizes/font_size = 20
 text = "特殊技"
 
@@ -179,11 +155,3 @@ text = "特殊技"
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
-
-[node name="Rest" type="Button" parent="Margin/Column/Split/RightScroll/RightBox"]
-visible = false
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
-text = "讓他休息（1 點，體能 +40）"

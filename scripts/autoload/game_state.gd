@@ -38,7 +38,6 @@ func new_game() -> void:
 	for raw in PlayerDB.all_templates():
 		var template := raw as PlayerCard
 		var inst := template.duplicate(true) as PlayerCard
-		inst.condition = 100
 		if template.starter:
 			owned.append(inst)
 		else:
@@ -49,7 +48,7 @@ func new_game() -> void:
 	ties = 0
 	scout = 6
 	ap = 3
-	last_result = "新賽季開始。先發已自動編好，可以先招募或訓練再比賽。"
+	last_result = "新賽季開始。先發已自動編好，可以先招募再比賽。"
 	started = true
 	auto_lineup()
 	save_game()
@@ -266,12 +265,9 @@ func train_stat(pid: String, stat: String) -> String:
 	var cur := p.stat(stat)
 	if cur < 0:
 		return "沒有這項能力。"
-	if p.condition < 12:
-		return "體能不足，先休息。"
 	if cur >= 99:
 		return "這項能力已到 99。"
 	p.set_stat(stat, mini(99, cur + 3))
-	p.condition = maxi(0, p.condition - 12)
 	ap -= 1
 	last_result = "%s 的%s +3。" % [p.display_name, Rules.stat_name(p.pos, stat)]
 	save_game()
@@ -284,8 +280,6 @@ func train_tech(pid: String, tech_id: String) -> String:
 	var p := get_player(pid)
 	if p == null:
 		return "找不到球員。"
-	if p.condition < 15:
-		return "體能不足，先休息。"
 	for entry in p.techs:
 		var tech := entry as TechLevel
 		if tech == null or tech.id != tech_id:
@@ -293,37 +287,11 @@ func train_tech(pid: String, tech_id: String) -> String:
 		if tech.level >= 3:
 			return "特殊技已是最高等級。"
 		tech.level += 1
-		p.condition = maxi(0, p.condition - 15)
 		ap -= 1
 		last_result = "%s 的特殊技提升到 Lv.%d。" % [p.display_name, tech.level]
 		save_game()
 		return "OK"
 	return "這名球員沒有該特殊技。"
-
-
-func rest_one(pid: String) -> String:
-	if ap < 1:
-		return "沒有行動點。"
-	var p := get_player(pid)
-	if p == null:
-		return "找不到球員。"
-	p.condition = mini(100, p.condition + 40)
-	ap -= 1
-	last_result = "%s 休息，體能恢復。" % p.display_name
-	save_game()
-	return "OK"
-
-
-func rest_all() -> String:
-	if ap < 2:
-		return "全員休息需要 2 點行動點。"
-	for entry in owned:
-		var p := entry as PlayerCard
-		p.condition = mini(100, p.condition + 25)
-	ap -= 2
-	last_result = "全員輕休，體能上升。"
-	save_game()
-	return "OK"
 
 
 func finish_match(player_score: int, cpu_score: int, summary: String) -> void:
@@ -341,29 +309,10 @@ func finish_match(player_score: int, cpu_score: int, summary: String) -> void:
 		ties += 1
 		reward = 2
 	scout += reward
-	var starters := {}
-	for slot in lineup.keys():
-		starters[str(lineup[slot])] = true
-	for entry in owned:
-		var p := entry as PlayerCard
-		var loss := 6
-		if starters.has(p.id):
-			var cut := int(p.stamina / 30)
-			loss = maxi(8, 16 - cut)
-		p.condition = maxi(0, p.condition - loss)
 	week += 1
 	ap = 3
 	last_result = "%s  %d - %d。球探點 +%d。\n%s" % [headline, player_score, cpu_score, reward, summary]
 	save_game()
-
-
-func average_condition() -> int:
-	if owned.is_empty():
-		return 100
-	var sum := 0
-	for entry in owned:
-		sum += (entry as PlayerCard).condition
-	return int(round(float(sum) / float(owned.size())))
 
 
 func _is_owned(pid: String) -> bool:

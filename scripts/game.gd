@@ -5,7 +5,6 @@ const UI = preload("res://scripts/ui/ui_kit.gd")
 const MENU := preload("res://scenes/screens/main_menu.tscn")
 const HUB := preload("res://scenes/screens/hub.tscn")
 const RECRUIT := preload("res://scenes/screens/recruit.tscn")
-const TRAINING := preload("res://scenes/screens/training.tscn")
 const LINEUP := preload("res://scenes/screens/lineup.tscn")
 const ROSTER := preload("res://scenes/screens/roster.tscn")
 const HELP := preload("res://scenes/screens/help.tscn")
@@ -47,7 +46,7 @@ func show_recruit() -> void:
 
 
 func show_training() -> void:
-	_mount(TRAINING.instantiate())
+	show_hub()
 
 
 func show_lineup() -> void:

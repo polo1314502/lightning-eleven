@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://bgjr5n345rhbu"]
 
-[ext_resource type="Script" path="res://scripts/screens/main_menu.gd" id="1_menu"]
-[ext_resource type="Script" path="res://scripts/screens/menu_stripes.gd" id="2_stripes"]
+[ext_resource type="Script" uid="uid://drn1mx0qluvdf" path="res://scripts/screens/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://bm257gre8plua" path="res://scripts/screens/menu_stripes.gd" id="2_stripes"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -20,7 +20,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.054902, 0.101961, 0.078431, 1.000000)
+color = Color(0.054902, 0.101961, 0.078431, 1)
 
 [node name="Stripes" type="Node2D" parent="."]
 script = ExtResource("2_stripes")
@@ -39,67 +39,61 @@ alignment = 1
 
 [node name="Kicker" type="Label" parent="Box"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.831373, 0.694118, 0.352941, 1.000000)
+theme_override_colors/font_color = Color(0.831373, 0.694118, 0.352941, 1)
 theme_override_font_sizes/font_size = 14
 text = "2D PROTOTYPE"
 horizontal_alignment = 1
 
 [node name="Title" type="Label" parent="Box"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.000000, 0.964706, 0.874510, 1.000000)
+theme_override_colors/font_color = Color(1, 0.964706, 0.87451, 1)
 theme_override_font_sizes/font_size = 54
 text = "閃電十一人"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Box"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1.000000)
+theme_override_colors/font_color = Color(0.941176, 0.756863, 0.301961, 1)
 theme_override_font_sizes/font_size = 28
 text = "美式足球"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="Box"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1.000000)
+theme_override_colors/font_color = Color(0.843137, 0.819608, 0.768627, 1)
 theme_override_font_sizes/font_size = 16
-text = "招募球員　→　訓練　→　四檔推進十碼"
+text = "招募球員　→　四檔推進十碼"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Label" parent="Box"]
 layout_mode = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 8
-text = ""
 
 [node name="NewGame" type="Button" parent="Box"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 theme_type_variation = &"AccentButton"
 text = "新遊戲"
 
 [node name="Continue" type="Button" parent="Box"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 text = "繼續遊戲"
 
 [node name="Help" type="Button" parent="Box"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 text = "操作說明"
 
 [node name="Quit" type="Button" parent="Box"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
-custom_minimum_size = Vector2(0, 40)
 text = "離開"

@@ -149,5 +149,5 @@ static func tech_text(p: PlayerCard) -> String:
 		if tech == null:
 			continue
 		var d := H.get_def(tech.id)
-		bits.append("%s Lv.%d" % [d.display_name, tech.level])
+		bits.append(d.display_name)
 	return "、".join(bits)
