@@ -9,8 +9,12 @@ const Runtime = preload("res://scripts/match/roster_runtime.gd")
 const UI = preload("res://scripts/ui/ui_kit.gd")
 const PlayerDB = preload("res://scripts/data/player_db.gd")
 const Hissatsu = preload("res://scripts/data/hissatsu_db.gd")
+const CommandIcon = preload("res://scripts/match/command_card.gd")
 const CONTEST_LANDING := 1.75
 const CONTEST_SEP := 2.5
+const CAM_ZOOM_IN := 2.05
+const CAM_ZOOM_OUT := 1.12
+const CAM_ZOOM_YARDS := 46.0
 
 enum Phase { INTRO, PRE_SNAP, LIVE, RESOLVE, PRE_KICK, KICK_ANIM, GAME_OVER }
 
@@ -128,6 +132,17 @@ var resolve_left := 0.0
 var current_actions: Array = []
 var snap_read: Dictionary = {}
 var play_fact: Dictionary = {}
+var cmd_step := "form"
+var deck: Control
+var deck_grid: GridContainer
+var deck_title: Label
+var deck_hint: Label
+var deck_back: Button
+var play_scroll: ScrollContainer
+var cmd_scroll: ScrollContainer
+var camera: Camera2D
+var cam_origin_x := 0.0
+var cam_cut := true
 
 
 var booted := false
@@ -169,6 +184,7 @@ func _process(delta: float) -> void:
 			if pending_tackle.is_empty():
 				Engine.time_scale = 1.0
 		_update_labels()
+		_aim_camera(real)
 		if field:
 			field.sync()
 		return
@@ -191,6 +207,7 @@ func _process(delta: float) -> void:
 	if phase == Phase.LIVE or phase == Phase.PRE_KICK:
 		_refresh_tech_buttons()
 	_update_labels()
+	_aim_camera(real)
 	if field:
 		field.sync()
 
@@ -263,7 +280,13 @@ func _show_intro() -> void:
 	var start := UI.accent("開始比賽")
 	start.pressed.connect(func(): call_deferred("_begin_from_intro"))
 	action_box.add_child(start)
-	hint_label.text = "進攻先選戰術，再選一名球員的必殺技。防守全員執行戰術，必殺由對上的人出手。相對必殺會對決，輸的加成取消。"
+	_set_deck_open(false)
+	_set_watch_bar(false)
+	if cmd_scroll:
+		cmd_scroll.visible = true
+	if play_scroll:
+		play_scroll.visible = false
+	hint_label.text = "進攻先點陣型，再點戰術，然後在拉近的球場上點一名發亮的球員就開始。防守點完戰術就直接開球。"
 	_update_labels()
 
 
@@ -315,9 +338,12 @@ func _enter_presnap() -> void:
 		off_form = str(call2["form"])
 		off_play = str(call2["play"])
 	_rebuild_actors()
+	cmd_step = "form"
+	cam_cut = true
 	phase = Phase.PRE_SNAP
 	_layout_presnap()
 	_update_labels()
+	_aim_camera(1.0)
 
 
 func _team_name(team: String) -> String:
@@ -477,15 +503,15 @@ func _spawn_def(slot: String, dx: float, y: float) -> void:
 func _on_snap_pressed() -> void:
 	if phase != Phase.PRE_SNAP:
 		return
-	if _tactic_by_id(tactic_id).is_empty():
-		hint_label.text = "先選這一檔的戰術。"
+	if cmd_step != "actor" or _tactic_by_id(tactic_id).is_empty():
+		hint_label.text = "先點陣型，再點戰術。進攻再點發亮的球員。"
+		if deck_hint and deck != null and deck.visible:
+			deck_hint.text = hint_label.text
 		return
-	if cmd_id != "":
-		var subject := _command_subject()
-		var tech := _tech_on(subject, cmd_id)
-		if tech.is_empty() or int(subject["tp"]) < int(tech["cost"]):
-			hint_label.text = "這招的 TP 不夠，換一個必殺技。"
-			return
+	if offense_team == "player":
+		cmd_uid = ""
+		cmd_slot = ""
+		cmd_id = ""
 	_commit_command()
 
 
@@ -493,6 +519,7 @@ func _snap() -> void:
 	if phase != Phase.PRE_SNAP:
 		return
 	phase = Phase.LIVE
+	_set_deck_open(false)
 	play_time = 0.0
 	handed = false
 	started_pass = not off_play.begins_with("run")
@@ -521,6 +548,9 @@ func _snap() -> void:
 	_remember_down()
 	ball = {"mode": "held", "x": qb["x"], "y": qb["y"], "z": 0.0, "holder": int(qb["id"])}
 	_give(qb)
+	cam_origin_x = float(ball["x"])
+	cam_cut = true
+	_aim_camera(1.0)
 	_arm_live_script()
 	_user_defense_blitz()
 	var line := "%s  %s / %s" % [_team_name(offense_team), Playbook.form_name(off_form), Playbook.play_name(off_play)]
@@ -1598,6 +1628,8 @@ func _start_pre_kick(kind: String) -> void:
 		kick_actor["tp"] = mini(int(kick_actor["tp_max"]), int(tp_memory[str(kick_actor["uid"])]))
 	kick_actor["id"] = -5
 	_layout_kick()
+	cam_origin_x = float(chains.los)
+	cam_cut = true
 	if team != "player":
 		var act := _first_action_on(kick_actor, ["kick", "punt"])
 		if not act.is_empty() and randf() > 0.42:
@@ -1651,7 +1683,10 @@ func _start_kick_anim() -> void:
 		kick_meta = {"dist": dist_yd, "chance": chance2}
 		_log("射門 %.0f 碼，機率 %.0f%%" % [dist_yd, chance2])
 	ball = {"mode": "air", "x": kick_from.x, "y": kick_from.y, "z": 0.0, "fx": kick_from.x, "fy": kick_from.y, "tx": kick_to.x, "ty": kick_to.y, "t": 0.0, "dur": kick_dur, "holder": -1}
+	cam_origin_x = float(ball["x"])
+	cam_cut = true
 	_layout_between()
+	_aim_camera(1.0)
 
 
 func _tick_kick(delta: float) -> void:
@@ -2124,6 +2159,7 @@ func _pick_form(fid: String, user_off: bool) -> void:
 	else:
 		def_form = fid
 	_rebuild_actors()
+	cmd_step = "play"
 	call_deferred("_layout_presnap")
 
 
@@ -2141,6 +2177,14 @@ func _pick_tactic(id: String) -> void:
 				cmd_uid = ""
 				cmd_slot = ""
 				cmd_id = ""
+	if offense_team != "player":
+		cmd_uid = ""
+		cmd_slot = ""
+		cmd_id = ""
+		call_deferred("_commit_command")
+		return
+	cmd_step = "actor"
+	cam_cut = true
 	call_deferred("_layout_presnap")
 
 
@@ -2148,14 +2192,14 @@ func _pick_hissatsu(uid: String, slot: String, tech_id: String) -> void:
 	cmd_uid = uid
 	cmd_slot = slot
 	cmd_id = tech_id
-	call_deferred("_layout_presnap")
+	call_deferred("_commit_command")
 
 
 func _pick_no_hissatsu() -> void:
 	cmd_uid = ""
 	cmd_slot = ""
 	cmd_id = ""
-	call_deferred("_layout_presnap")
+	call_deferred("_on_snap_pressed")
 
 
 func _select_command_player(uid: String, slot: String) -> void:
@@ -2166,7 +2210,9 @@ func _select_command_player(uid: String, slot: String) -> void:
 
 
 func _click_presnap(screen_pos: Vector2) -> void:
-	if field == null or offense_team != "player":
+	if cmd_step != "actor" or field == null or offense_team != "player":
+		return
+	if tactic_id == "fg" or tactic_id == "punt":
 		return
 	var yard: Vector2 = field.screen_to_yard(screen_pos)
 	var best: Dictionary = {}
@@ -2184,12 +2230,23 @@ func _click_presnap(screen_pos: Vector2) -> void:
 		hint_label.text = "先選戰術，再點球員放必殺技。"
 		return
 	var techs: Array = _techs_for(best)
-	if techs.is_empty():
-		hint_label.text = "%s 沒有這個戰術能用的必殺技。" % str(best["pname"])
+	var ready: Array = []
+	for tech in techs:
+		if int(best["tp"]) >= int(tech["cost"]):
+			ready.append(tech)
+	if ready.is_empty():
+		if techs.is_empty():
+			hint_label.text = "%s 沒有這個戰術能用的必殺技。" % str(best["pname"])
+		else:
+			hint_label.text = "%s 的 TP 不夠。" % str(best["pname"])
 		return
-	_select_command_player(str(best["uid"]), str(best["slot"]))
-	if techs.size() == 1 and int(best["tp"]) >= int(techs[0]["cost"]):
-		cmd_id = str(techs[0]["id"])
+	cmd_uid = str(best["uid"])
+	cmd_slot = str(best["slot"])
+	if ready.size() == 1:
+		cmd_id = str(ready[0]["id"])
+		call_deferred("_commit_command")
+		return
+	cmd_id = ""
 	_layout_presnap()
 
 
@@ -2901,6 +2958,28 @@ func selection_caption(actor_id: int) -> String:
 	return ""
 
 
+func presnap_move_label(actor_id: int) -> String:
+	if phase != Phase.PRE_SNAP or cmd_step != "actor" or offense_team != "player":
+		return ""
+	if tactic_id == "fg" or tactic_id == "punt":
+		return ""
+	if actor_id < 0 or actor_id >= actors.size():
+		return ""
+	var a: Dictionary = actors[actor_id]
+	if str(a["team"]) != "player":
+		return ""
+	var names: PackedStringArray = []
+	for tech in _techs_for(a):
+		if int(a["tp"]) < int(tech["cost"]):
+			continue
+		names.append(str(tech["name"]))
+	if names.is_empty():
+		return ""
+	if names.size() == 1:
+		return names[0]
+	return "兩招"
+
+
 func target_number(_id: int) -> int:
 	return 0
 
@@ -2947,12 +3026,14 @@ func _bind_scene() -> void:
 	($HUD/Ui/EndPanel/EndMargin/EndBox/Back as Button).pressed.connect(_leave)
 	($HUD/Ui/PausePanel/PauseBox/Resume as Button).pressed.connect(_toggle_pause)
 	($HUD/Ui/PausePanel/PauseBox/GiveUp as Button).pressed.connect(_leave)
+	_bind_deck()
+	_bind_camera()
 
 
 func _chip(text: String, accented: bool = false) -> Button:
 	var b := UI.accent(text) if accented else UI.button(text)
-	b.add_theme_font_size_override("font_size", 15)
-	b.custom_minimum_size = Vector2(0, 32)
+	b.add_theme_font_size_override("font_size", 16)
+	b.custom_minimum_size = Vector2(0, 40)
 	return b
 
 
@@ -2964,9 +3045,299 @@ func _clear_box(box: Node) -> void:
 		c.queue_free()
 
 
+func _bind_deck() -> void:
+	play_scroll = $HUD/Ui/Bottom/Margin/Row/Left/PlayerScroll
+	cmd_scroll = $HUD/Ui/Bottom/Margin/Row/Left/CmdScroll
+	deck = Control.new()
+	deck.name = "CommandDeck"
+	deck.set_anchors_preset(Control.PRESET_FULL_RECT)
+	deck.offset_top = 78.0
+	deck.mouse_filter = Control.MOUSE_FILTER_STOP
+	deck.visible = false
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color("10161c")
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	deck.add_child(dim)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 28)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 28)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deck.add_child(margin)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(col)
+	deck_title = Label.new()
+	deck_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	deck_title.add_theme_font_size_override("font_size", 28)
+	deck_title.add_theme_color_override("font_color", Color("f6d56a"))
+	deck_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(deck_title)
+	var center := CenterContainer.new()
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(center)
+	deck_grid = GridContainer.new()
+	deck_grid.columns = 3
+	deck_grid.add_theme_constant_override("h_separation", 22)
+	deck_grid.add_theme_constant_override("v_separation", 16)
+	deck_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(deck_grid)
+	deck_hint = Label.new()
+	deck_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	deck_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	deck_hint.add_theme_font_size_override("font_size", 16)
+	deck_hint.add_theme_color_override("font_color", Color("d5dbe6"))
+	deck_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(deck_hint)
+	var back_row := CenterContainer.new()
+	back_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deck_back = Button.new()
+	deck_back.text = "返回陣型"
+	deck_back.focus_mode = Control.FOCUS_NONE
+	deck_back.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	deck_back.custom_minimum_size = Vector2(180, 44)
+	deck_back.pressed.connect(_back_command)
+	back_row.add_child(deck_back)
+	col.add_child(back_row)
+	ui.add_child(deck)
+	ui.move_child(deck, $HUD/Ui/Bottom.get_index() + 1)
+
+
+func _bind_camera() -> void:
+	camera = Camera2D.new()
+	camera.name = "MatchCamera"
+	camera.enabled = true
+	camera.position_smoothing_enabled = false
+	camera.position = _wide_focus()
+	camera.zoom = Vector2.ONE
+	add_child(camera)
+
+
+func _set_deck_open(open: bool) -> void:
+	if deck == null:
+		return
+	deck.visible = open
+	deck.mouse_filter = Control.MOUSE_FILTER_STOP if open else Control.MOUSE_FILTER_IGNORE
+
+
+func _hide_command_chrome() -> void:
+	_set_deck_open(false)
+	if play_scroll:
+		play_scroll.visible = false
+	if cmd_scroll:
+		cmd_scroll.visible = false
+
+
+func _wide_focus() -> Vector2:
+	var vp := get_viewport_rect().size
+	if vp.x < 10.0 or vp.y < 10.0:
+		return Vector2(640, 360)
+	return vp * 0.5
+
+
+func _clamp_focus(focus: Vector2, zoom: float) -> Vector2:
+	var vp := get_viewport_rect().size
+	if vp.x < 32.0 or vp.y < 32.0:
+		return focus
+	var half := (vp / maxf(zoom, 0.2)) * 0.5
+	var left := 20.0
+	var top := 70.0
+	var right := 1260.0
+	var bottom := 560.0
+	var min_x := left + half.x
+	var max_x := right - half.x
+	var min_y := top + half.y
+	var max_y := bottom - half.y
+	if min_x > max_x:
+		focus.x = vp.x * 0.5
+	else:
+		focus.x = clampf(focus.x, min_x, max_x)
+	if min_y > max_y:
+		focus.y = vp.y * 0.5
+	else:
+		focus.y = clampf(focus.y, min_y, max_y)
+	return focus
+
+
+func _frame_focus(focus: Vector2, zoom: float) -> Vector2:
+	var vp := get_viewport_rect().size
+	if vp.y < 32.0:
+		return _clamp_focus(focus, zoom)
+	var bar := 188.0
+	var bottom := $HUD/Ui/Bottom as Control
+	if bottom != null:
+		bar = maxf(56.0, -bottom.offset_top)
+	var safe_y := (78.0 + maxf(78.0, vp.y - bar)) * 0.5
+	var shift := (vp.y * 0.5 - safe_y) / maxf(zoom, 0.2)
+	return _clamp_focus(focus + Vector2(0.0, shift), zoom)
+
+
+func _set_watch_bar(short: bool) -> void:
+	var bottom := $HUD/Ui/Bottom as Control
+	var right := $HUD/Ui/Bottom/Margin/Row/Right as Control
+	if short:
+		bottom.offset_top = -56.0
+		right.visible = false
+	else:
+		bottom.offset_top = -188.0
+		right.visible = true
+
+
+func _set_pick_bar(with_row: bool) -> void:
+	var bottom := $HUD/Ui/Bottom as Control
+	var right := $HUD/Ui/Bottom/Margin/Row/Right as Control
+	if bottom == null:
+		return
+	bottom.offset_top = -148.0 if with_row else -96.0
+	if right:
+		right.visible = false
+
+
+func _aim_camera(real: float) -> void:
+	if camera == null:
+		return
+	var focus := _wide_focus()
+	var want := 1.0
+	var live := phase == Phase.LIVE or phase == Phase.KICK_ANIM
+	if phase == Phase.PRE_KICK and field != null:
+		focus = field.to_screen(float(chains.los), 27.0)
+		want = CAM_ZOOM_IN
+		focus = _frame_focus(focus, want)
+	elif live and field != null and not ball.is_empty():
+		var bx := float(ball.get("x", cam_origin_x))
+		var by := float(ball.get("y", 27.0))
+		focus = field.to_screen(bx, by)
+		var delta_x := bx - cam_origin_x
+		var travel := absf(delta_x) if phase == Phase.KICK_ANIM else maxf(0.0, delta_x * float(chains.dir))
+		var t := clampf(travel / CAM_ZOOM_YARDS, 0.0, 1.0)
+		t = t * t * (3.0 - 2.0 * t)
+		want = lerpf(CAM_ZOOM_IN, CAM_ZOOM_OUT, t)
+		focus = _frame_focus(focus, want)
+	elif phase == Phase.PRE_SNAP and cmd_step == "actor" and offense_team == "player" and field != null:
+		focus = field.to_screen(float(chains.los), 27.0)
+		want = CAM_ZOOM_IN
+		focus = _frame_focus(focus, want)
+	if cam_cut:
+		camera.position = focus
+		camera.zoom = Vector2(want, want)
+		cam_cut = false
+		return
+	var k := 1.0 - exp(-9.0 * real)
+	camera.position = camera.position.lerp(focus, k)
+	camera.zoom = camera.zoom.lerp(Vector2(want, want), k)
+
+
+func _back_command() -> void:
+	if phase != Phase.PRE_SNAP:
+		return
+	if cmd_step == "actor":
+		cmd_step = "play"
+	elif cmd_step == "play":
+		cmd_step = "form"
+	else:
+		return
+	cam_cut = true
+	call_deferred("_layout_presnap")
+
+
+func _card_size(count: int) -> Vector2:
+	if count <= 3:
+		return Vector2(300, 360)
+	return Vector2(250, 210)
+
+
+func _layout_deck(user_off: bool) -> void:
+	if deck_grid == null or deck_title == null or deck_back == null:
+		return
+	_clear_box(deck_grid)
+	if play_scroll:
+		play_scroll.visible = false
+	if cmd_scroll:
+		cmd_scroll.visible = false
+	var ids: Array[String] = []
+	var titles: Array[String] = []
+	var marked := ""
+	if cmd_step == "form":
+		deck_title.text = "選陣型"
+		deck_back.visible = false
+		if user_off:
+			ids = ["iform", "shotgun", "spread"]
+		else:
+			ids = ["base", "nickel", "goal"]
+		marked = off_form if user_off else def_form
+		for id in ids:
+			titles.append(Playbook.form_name(id))
+	else:
+		var form_id := off_form if user_off else def_form
+		deck_title.text = "選戰術  ·  %s" % Playbook.form_name(form_id)
+		deck_back.visible = true
+		deck_back.text = "返回陣型"
+		for tactic in _team_tactics():
+			ids.append(str(tactic["id"]))
+			titles.append(str(tactic["label"]))
+		marked = tactic_id
+	deck_grid.columns = 4 if ids.size() >= 7 else 3
+	var card_size := _card_size(ids.size())
+	for i in ids.size():
+		var pick_id := ids[i]
+		var card = CommandIcon.new()
+		card.configure(pick_id, titles[i], pick_id == marked and marked != "", card_size)
+		if cmd_step == "form":
+			card.pressed.connect(_pick_form.bind(pick_id, user_off))
+		else:
+			card.pressed.connect(_pick_tactic.bind(pick_id))
+		deck_grid.add_child(card)
+
+
+func _layout_actor_bar(user_off: bool) -> void:
+	if play_scroll:
+		play_scroll.visible = false
+	var back := _chip("返回戰術")
+	back.pressed.connect(_back_command)
+	form_box.add_child(back)
+	var go := _chip("不用必殺，開始")
+	go.disabled = _tactic_by_id(tactic_id).is_empty()
+	go.pressed.connect(_pick_no_hissatsu)
+	form_box.add_child(go)
+	if cmd_scroll:
+		cmd_scroll.visible = false
+	if not user_off or _tactic_by_id(tactic_id).is_empty():
+		return
+	var picks: Array = []
+	if tactic_id == "fg" or tactic_id == "punt":
+		picks = _hissatsu_roster()
+	elif cmd_uid != "":
+		var subject := _command_subject()
+		if not subject.is_empty() and _techs_for(subject).size() > 1:
+			picks = [subject]
+	if picks.is_empty():
+		_set_pick_bar(false)
+		return
+	if cmd_scroll:
+		cmd_scroll.visible = true
+		cmd_scroll.custom_minimum_size = Vector2(0, 48)
+	for a in picks:
+		var uid := str(a["uid"])
+		var slot := str(a["slot"])
+		for tech in _techs_for(a):
+			var tech_id := str(tech["id"])
+			var text := "%s %s -%d，開始" % [_short_name(str(a["pname"])), str(tech["name"]), int(tech["cost"])]
+			var tech_btn := _chip(text, true)
+			tech_btn.disabled = int(a["tp"]) < int(tech["cost"])
+			tech_btn.pressed.connect(_pick_hissatsu.bind(uid, slot, tech_id))
+			action_box.add_child(tech_btn)
+	_set_pick_bar(true)
+
+
 func _layout_presnap() -> void:
 	if phase != Phase.PRE_SNAP:
 		return
+	_set_watch_bar(false)
 	_clear_box(form_box)
 	_clear_box(play_box)
 	_clear_box(action_box)
@@ -2992,26 +3363,6 @@ func _layout_presnap() -> void:
 		if not still:
 			cmd_id = ""
 	var user_off := offense_team == "player"
-	var form_ids: Array[String] = []
-	if user_off:
-		form_ids = ["iform", "shotgun", "spread"]
-	else:
-		form_ids = ["base", "nickel", "goal"]
-	for id in form_ids:
-		var fid := id
-		var marked := (off_form == fid) if user_off else (def_form == fid)
-		var b := _chip(("▶ " if marked else "") + Playbook.form_name(fid))
-		b.pressed.connect(_pick_form.bind(fid, user_off))
-		form_box.add_child(b)
-	var go := _chip("開始回合", true)
-	go.disabled = tactic_id == ""
-	go.pressed.connect(func(): call_deferred("_on_snap_pressed"))
-	form_box.add_child(go)
-	for tactic in _team_tactics():
-		var tid := str(tactic["id"])
-		var tactic_btn := _chip(("▶ " if tactic_id == tid else "") + str(tactic["label"]))
-		tactic_btn.pressed.connect(_pick_tactic.bind(tid))
-		play_box.add_child(tactic_btn)
 	var hint := ""
 	if user_off:
 		hint = Playbook.defense_read(chains.down, chains.yards_to_go(), chains.dist_to_goal(), def_form, def_call)
@@ -3021,7 +3372,7 @@ func _layout_presnap() -> void:
 		hint = Playbook.offense_read(chains.down, chains.yards_to_go(), chains.dist_to_goal())
 		hint += "陣型%s。" % Playbook.form_name(off_form)
 	if tactic_id == "":
-		hint += "先點戰術。"
+		hint += ("先點陣型。" if cmd_step == "form" else "先點戰術。")
 	else:
 		var chosen := _tactic_by_id(tactic_id)
 		var matchup := ""
@@ -3031,36 +3382,43 @@ func _layout_presnap() -> void:
 			matchup = Playbook.defense_plan(str(chosen.get("def", "")))
 		hint += matchup if matchup != "" else str(chosen.get("blurb", ""))
 		if user_off:
-			var skip := _chip(("▶ " if cmd_id == "" else "") + "不用必殺")
-			skip.pressed.connect(_pick_no_hissatsu)
-			action_box.add_child(skip)
-			for a in _hissatsu_roster():
-				var uid := str(a["uid"])
-				var slot := str(a["slot"])
-				for tech in _techs_for(a):
-					var tech_id := str(tech["id"])
-					var marked := uid == cmd_uid and slot == cmd_slot and tech_id == cmd_id
-					var text := ("▶ " if marked else "") + "%s %s -%d" % [_short_name(str(a["pname"])), str(tech["name"]), int(tech["cost"])]
-					var tech_btn := _chip(text)
-					tech_btn.disabled = int(a["tp"]) < int(tech["cost"])
-					tech_btn.pressed.connect(_pick_hissatsu.bind(uid, slot, tech_id))
-					action_box.add_child(tech_btn)
 			if cmd_id != "" and not subject.is_empty():
 				var picked := _tech_on(subject, cmd_id)
 				var defn := Hissatsu.get_def(cmd_id)
 				hint += "必殺：%s・%s。%s%s" % [str(subject["pname"]), str(picked.get("name", "")), defn.blurb, _clash_hint(str(picked.get("kind", "")))]
 			elif cmd_uid != "" and not subject.is_empty():
 				hint += "已點 %s，再選他的必殺。" % str(subject["pname"])
-			else:
-				hint += "可不放必殺，直接開始。"
 		elif str(chosen.get("def", "")) == "blitz":
 			hint += "必殺不用指定人。開球時力量最高、而且會這招的鋒線或線衛突襲；碰到持球的人擒抱。沒對上不扣 TP。"
 		else:
 			hint += "必殺不用指定人。球在空中、有人貼著落點才攔截；碰到持球的人擒抱。沒對上不扣 TP。"
+	if cmd_step == "actor" and user_off:
+		if tactic_id == "fg" or tactic_id == "punt":
+			hint = "點下面的踢球員，用必殺並開始。不放必殺就按「不用必殺，開始」。"
+		elif cmd_uid != "" and cmd_id == "":
+			hint = "這個人有多招。點下面的招式就開始。"
+		else:
+			hint = "點發亮的球員，用他的必殺並開始。不放就按「不用必殺，開始」。"
 	hint_label.text = hint
+	if cmd_step == "actor":
+		_set_deck_open(false)
+		_layout_actor_bar(user_off)
+		cam_cut = true
+		_aim_camera(1.0)
+		if field:
+			field.sync()
+		return
+	_set_deck_open(true)
+	_layout_deck(user_off)
+	if deck_hint:
+		deck_hint.text = hint
+	cam_cut = true
+	_aim_camera(1.0)
 
 
 func _layout_live() -> void:
+	_hide_command_chrome()
+	_set_watch_bar(true)
 	_clear_box(form_box)
 	_clear_box(play_box)
 	_clear_box(action_box)
@@ -3072,6 +3430,8 @@ func _layout_live() -> void:
 
 
 func _layout_kick() -> void:
+	_hide_command_chrome()
+	_set_watch_bar(true)
 	_clear_box(form_box)
 	_clear_box(play_box)
 	_clear_box(action_box)
@@ -3089,6 +3449,8 @@ func _layout_kick() -> void:
 
 
 func _layout_between() -> void:
+	_hide_command_chrome()
+	_set_watch_bar(false)
 	_clear_box(form_box)
 	_clear_box(play_box)
 	tech_e.visible = false
@@ -3488,6 +3850,36 @@ func _debug_user_defense_body() -> String:
 	return "ok"
 
 
+func _deck_icon_count() -> int:
+	if deck_grid == null:
+		return 0
+	var n := 0
+	for child in deck_grid.get_children():
+		if child is Button:
+			n += 1
+	return n
+
+
+func _debug_camera_zoom() -> String:
+	if camera == null or ball.is_empty():
+		return "no-camera"
+	var saved_x := float(ball.get("x", 0.0))
+	cam_cut = true
+	_aim_camera(1.0)
+	if camera.zoom.x < 1.7:
+		ball["x"] = saved_x
+		return "zoom-in:%.2f" % camera.zoom.x
+	ball["x"] = saved_x + CAM_ZOOM_YARDS * float(chains.dir)
+	_aim_camera(1.0)
+	var far_zoom := camera.zoom.x
+	ball["x"] = saved_x
+	cam_cut = true
+	_aim_camera(1.0)
+	if far_zoom > 1.4:
+		return "zoom-out:%.2f" % far_zoom
+	return "ok"
+
+
 func debug_command_round() -> String:
 	autoplay = true
 	suppress_save = true
@@ -3495,8 +3887,12 @@ func debug_command_round() -> String:
 	_new_drive("player")
 	if _team_tactics().size() < 6:
 		return "tactics:%d" % _team_tactics().size()
-	if play_box.get_child_count() < 6:
-		return "tactic-buttons:%d" % play_box.get_child_count()
+	if _deck_icon_count() < 3:
+		return "form-icons:%d" % _deck_icon_count()
+	cmd_step = "play"
+	_layout_presnap()
+	if _deck_icon_count() < 6:
+		return "tactic-buttons:%d" % _deck_icon_count()
 	var qb := _qb()
 	var rb := _rb()
 	if qb.is_empty() or rb.is_empty():
@@ -3505,6 +3901,9 @@ func debug_command_round() -> String:
 	_commit_command()
 	if phase != Phase.LIVE or off_play != "run_left":
 		return "run-not-armed"
+	var zoom_fail := _debug_camera_zoom()
+	if zoom_fail != "ok":
+		return zoom_fail
 	var handed_to_rb := false
 	var guard := 0
 	while phase == Phase.LIVE and guard < 40:
@@ -3563,6 +3962,7 @@ func debug_command_round() -> String:
 		return "def-idle:%d" % idle
 	_new_drive("player")
 	chains.down = 4
+	cmd_step = "play"
 	_layout_presnap()
 	var punt_ok := false
 	for tactic2 in _team_tactics():
@@ -3571,6 +3971,7 @@ func debug_command_round() -> String:
 	if not punt_ok:
 		return "no-punt"
 	tactic_id = "punt"
+	cmd_step = "actor"
 	var punter := _bench_sheet("P")
 	var thunder := false
 	for tech2 in _techs_for(punter):
@@ -3579,7 +3980,7 @@ func debug_command_round() -> String:
 	if not thunder:
 		return "no-thunder"
 	_layout_presnap()
-	if action_box.get_child_count() < 2:
+	if action_box.get_child_count() < 1:
 		return "punt-techs:%d" % action_box.get_child_count()
 	score_p = 0
 	score_c = 0
